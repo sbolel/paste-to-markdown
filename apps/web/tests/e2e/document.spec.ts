@@ -157,18 +157,10 @@ test("clear and restore retain edits, preview mode, and source for reconversion"
   await expect(
     page.getByRole("heading", { name: "Ready to Convert" }),
   ).toBeVisible();
-  const closeToastButtons = await page
-    .getByRole("button", { name: "Close toast" })
-    .elementHandles();
-  for (const closeToast of closeToastButtons) {
-    await closeToast.click();
-    await expect
-      .poll(() => closeToast.evaluate((element) => !element.isConnected))
-      .toBe(true);
-  }
-  await expect(page.getByRole("button", { name: "Close toast" })).toHaveCount(
-    0,
-  );
+  const undo = page.getByRole("button", { name: "Undo", exact: true });
+  await expect(undo).toBeVisible();
+  // Verify that the persistent restore button still works after Undo expires.
+  await expect(undo).toHaveCount(0, { timeout: 10_000 });
   await page
     .getByRole("button", { name: "Restore Last Cleared Content", exact: true })
     .click();
