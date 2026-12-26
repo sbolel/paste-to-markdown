@@ -68,6 +68,29 @@ For docs-only changes, run:
 pnpm lint
 ```
 
+### Full dependency audit
+
+The Full dependency audit runs on pull requests to `main` and scans the root
+`pnpm-lock.yaml`, including development and release tools. Its Actions
+summary lists advisories by package and severity. Low and moderate findings are
+advisory. High and critical findings fail the check. A scan that remains
+unavailable after bounded transient retries also fails. If lockfile validation
+fails, run `pnpm install --lockfile-only` with the pinned pnpm and include the
+updated lockfile. For registry failures, check the reason in the summary and
+rerun the workflow after the problem is resolved.
+
+Use `pnpm -r why <package>` to trace a finding and compare with `pnpm audit:prod`
+for the same revision. Review the advisory and update the dependency or the tool
+that brings it in. The existing production audit applies its own policy.
+
+Run `node scripts/full-dependency-audit.mjs` locally with pnpm 10.33.0. Run
+`node --test scripts/full-dependency-audit.test.mjs` to exercise the check
+against a local fixture registry.
+
+After a successful hosted PR run and explicit approval to edit the `main`
+ruleset, require the check name observed in GitHub Actions. Verify that a PR
+with a failing result cannot merge.
+
 ## Accessibility
 
 - Maintain keyboard navigation for interactive controls.
