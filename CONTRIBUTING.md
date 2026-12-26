@@ -31,6 +31,35 @@ pnpm dev
 Use `pnpm install` for normal local setup. Keep the workspace lockfile in sync
 when dependency changes are intentional.
 
+### Security dependency updates
+
+From the workspace root, run `pnpm -r why <package>` to trace the affected
+dependency paths. Read each immediate parent's `package.json` at its resolved
+version to find the declared range. Compare those ranges and the versions in
+`pnpm-lock.yaml` with the advisory's affected and patched versions.
+
+- Use a lockfile-only update when the existing ranges allow a patched
+  resolution on every affected path. In [PR #117], `semver` resolutions at
+  `7.7.4` moved to the already-resolved `7.8.6`. For example,
+  `@commitlint/is-ignored` already allowed both through `^7.6.0`.
+- Raise a direct dependency's minimum when the new range must exclude
+  vulnerable releases of that dependency or require a newer parent for a
+  transitive fix. The old caret ranges already allowed [PR #117]'s upgrades.
+  Raising the minimums to `^10.17.0` for `eslint` and `^8.77.0` for both
+  `@typescript-eslint/eslint-plugin` and `@typescript-eslint/parser` excluded
+  the older tooling versions. A higher parent minimum rules out an unsafe
+  child version only when the dependency declarations on every affected path
+  exclude that version or remove the dependency. For example,
+  `eslint@10.17.0` declares `minimatch` as `^11.0.5`. That excludes the old
+  `10.x` resolution on ESLint's path and still allows the affected `11.0.9`.
+  The lockfile diff confirms the affected paths resolved to `11.0.27`.
+
+Inspect the lockfile diff to confirm every affected resolution is outside the
+advisory's affected range. Run `pnpm install --frozen-lockfile`, then run
+`pnpm audit:prod` for production dependencies and `pnpm audit` for the full graph.
+
+[PR #117]: https://github.com/sbolel/paste-to-markdown/pull/117
+
 ## Development Workflow
 
 - Branch from the latest `main`.
