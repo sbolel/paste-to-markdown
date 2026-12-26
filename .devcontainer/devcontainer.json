@@ -1,7 +1,7 @@
 {
   "name": "Paste to Markdown",
 
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:1-24-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:24-bookworm",
 
   "hostRequirements": {
     "cpus": 4,
@@ -17,9 +17,10 @@
       "username": "node"
     },
     "ghcr.io/devcontainers/features/github-cli:1": {},
-    "ghcr.io/devcontainers/features/node:1": {
+    "ghcr.io/devcontainers/features/node:2": {
       "version": "24",
-      "nodeGypDependencies": true
+      "nodeGypDependencies": true,
+      "pnpmVersion": "10.33.0"
     }
   },
 
@@ -27,6 +28,7 @@
 
   "containerEnv": {
     "NODE_ENV": "development",
+    "npm_config_store_dir": "/home/node/.local/share/pnpm/store",
     "VITE_DEV_SERVER_HOST": "0.0.0.0"
   },
 
@@ -47,8 +49,8 @@
     }
   },
 
-  "postCreateCommand": "npm ci",
-  "postStartCommand": "npm run optimize --if-present",
+  "postCreateCommand": "pnpm install --frozen-lockfile",
+  "postStartCommand": "pnpm run --if-present optimize",
 
   "customizations": {
     "codespaces": {
@@ -84,7 +86,7 @@
           "typescriptreact"
         ],
         "typescript.tsdk": "node_modules/typescript/lib",
-        "npm.packageManager": "npm",
+        "npm.packageManager": "pnpm",
         "terminal.integrated.defaultProfile.linux": "zsh"
       },
 
